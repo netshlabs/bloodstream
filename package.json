@@ -1,0 +1,21 @@
+{
+  "name": "bloodstream",
+  "version": "0.1.0",
+  "description": "Streaming byte search in Blood and WebAssembly",
+  "license": "MIT",
+  "type": "module",
+  "exports": "./index.js",
+  "files": [
+    "index.js",
+    "wasm.js",
+    "dist/bloodstream.wasm",
+    "src",
+    "package.blood"
+  ],
+  "scripts": {
+    "build": "npm run blood -- build bloodstream --emit cdylib --target wasm32-unknown-unknown --release --opt 3 --wasm-stack-size 65536 -o dist/bloodstream.wasm",
+    "test": "npm run blood -- test && npm run build && node --test",
+    "prepack": "npm run build",
+    "blood": "PATH=\"$PATH:$HOME/.blood/bin\" blood"
+  }
+}
