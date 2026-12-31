@@ -51,13 +51,22 @@ test('instances are independent and never depend on caller buffers after a push'
   assert.deepEqual(first.push(Buffer.from('c')), [1]);
 });
 
+test('finds candidates at every alignment and carries a final unpaired byte', () => {
+  const search = new BloodStream(Buffer.from('ab'));
+  for (let i = 0; i < 32; i++) {
+    search.reset();
+    const input = Buffer.from('a'.repeat(i) + 'ab' + 'a'.repeat(33 - i));
+    assert.deepEqual(search.push(input), [i]);
+    assert.deepEqual(search.push(Buffer.from('b')), [input.length - 1]);
+  }
+});
+
 test('handles full output buffers and matches across internal blocks', () => {
   const block = 65536;
   for (const n of [1, 2, 3, 31, block + 17]) {
     const needle = Buffer.alloc(n, 255);
     const data = Buffer.alloc(2 * block + 41, 255);
     const search = new BloodStream(needle);
-    // The first byte of the next block completes a pending match.
     assert.deepEqual(search.push(data.subarray(0, n - 1)), []);
     assert.deepEqual(search.push(data.subarray(n - 1)), expected(data, needle));
   }

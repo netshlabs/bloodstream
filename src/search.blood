@@ -24,9 +24,20 @@ pub fn scan(needle: [u8], links: [u32], data: [u8], mut state: u32, mut ends: [u
     let count: u64 = 0
     while i < data.len() {
         if matched == 0 {
-            // Skip runs with no candidate using Blood's SIMD byte search.
-            i = std.bytes.find_byte(data, i, data.len(), needle[0])
-            if i == data.len() { break }
+            if needle.len() > 1 && data.len() - i >= 17 {
+                let first = std.simd.u8x16.load(data, i) == std.simd.u8x16.splat(needle[0])
+                let second = std.simd.u8x16.load(data, i + 1) == std.simd.u8x16.splat(needle[1])
+                let candidates = first & second
+                if !candidates.any() {
+                    i += 16
+                    continue
+                }
+                i += candidates.bitmask().trailing_zeros().to_u64() + 1
+                matched = 1
+            } else {
+                i = std.bytes.find_byte(data, i, data.len(), needle[0])
+                if i == data.len() { break }
+            }
         } else if data[i] != needle[matched] {
             matched = links[matched - 1].to_u64()
             continue

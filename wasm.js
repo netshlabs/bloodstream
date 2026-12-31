@@ -8,7 +8,6 @@ const kernel = await WebAssembly.compile(
 const BLOCK_SIZE = 64 * 1024;
 
 // Each stream owns one fixed allocation. Put all u32 fields first for alignment.
-// At most one match can end on the first byte, then one per needle length.
 export function createWorkspace(needle) {
   const length = needle.length;
   const capacity = Math.ceil(BLOCK_SIZE / length);
