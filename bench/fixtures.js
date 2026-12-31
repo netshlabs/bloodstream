@@ -17,9 +17,10 @@ export function* fixtures() {
   const boundary = Buffer.from('\r\n--bloodstream-boundary');
   yield ['absent', data, boundary, 65536];
 
-  // Half the delimiters cross a chunk boundary at every tested size.
   for (let i = 65536; i < data.length; i += 65536) {
-    boundary.copy(data, i + (i % 131072 ? -3 : 17));
+    const split = i - 3;
+    const withinChunk = i + 17;
+    boundary.copy(data, i % 131072 ? split : withinChunk);
   }
   for (const size of [64, 1024, 16384, 65536]) {
     yield ['multipart', data, boundary, size];

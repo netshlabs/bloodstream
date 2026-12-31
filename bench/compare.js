@@ -46,6 +46,13 @@ function sample(run, expected, bytes) {
   return (bytes * iterations / (1024 * 1024)) / (elapsed / 1000);
 }
 
+function summarize(values) {
+  values.sort((a, b) => a - b);
+  const median = values[Math.floor(values.length / 2)];
+  const range = [values[0], values.at(-1)].map(Math.round).join('..');
+  return { median, range };
+}
+
 function compare(name, data, needle, size) {
   const chunks = [];
   for (let i = 0; i < data.length; i += size) chunks.push(data.subarray(i, i + size));
@@ -53,7 +60,7 @@ function compare(name, data, needle, size) {
   const run = runners(needle, chunks);
   for (const fn of run) {
     assert.equal(fn(), expected, name);
-    sample(fn, expected, data.length); // warm up
+    sample(fn, expected, data.length);
   }
   const samples = [[], []];
   for (let round = 0; round < 7; round++) {
@@ -61,11 +68,12 @@ function compare(name, data, needle, size) {
       samples[i].push(sample(run[i], expected, data.length));
     }
   }
-  const [blood, baseline] = samples.map(values => values.sort((a, b) => a - b)[3]);
+  const [blood, baseline] = samples.map(summarize);
   return {
     workload: name, chunk: size, matches: expected,
-    BloodStream: Math.round(blood), streamsearch: Math.round(baseline),
-    ratio: (blood / baseline).toFixed(2) + 'x',
+    BloodStream: Math.round(blood.median), bloodRange: blood.range,
+    streamsearch: Math.round(baseline.median), baselineRange: baseline.range,
+    ratio: (blood.median / baseline.median).toFixed(2) + 'x',
   };
 }
 
