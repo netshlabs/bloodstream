@@ -11,7 +11,7 @@ npm ci
 npm run build
 ```
 
-The build writes `dist/bloodstream.wasm`. Run `npm pack` to bundle the compiled module with the JavaScript files. The package has no runtime dependencies.
+The build writes `dist/bloodstream.wasm`. Run `npm pack` to bundle the compiled module with the JavaScript files. The package includes TypeScript declarations and has no runtime dependencies. Installing the packed module does not require Blood or LLVM; it already contains the compiled Wasm binary.
 
 ## Search a stream
 
@@ -38,6 +38,28 @@ For direct browser use, serve the package over HTTP and import `./index.js`. Kee
 
 An empty needle throws `RangeError`. Invalid byte inputs throw `TypeError`. A push that would exceed `Number.MAX_SAFE_INTEGER` total bytes throws `RangeError`.
 
+## TypeScript
+
+Type declarations are bundled with the package. No separate `@types` package is required. The JavaScript API is unchanged:
+
+```ts
+import { BloodStream } from 'bloodstream';
+
+const encoder = new TextEncoder();
+const search = new BloodStream(encoder.encode('\r\n'));
+const offsets: number[] = search.push(encoder.encode('hello\r\n'));
+console.log(offsets); // [5]
+search.reset();
+```
+
+| API | Type signature |
+| --- | --- |
+| Constructor | `new BloodStream(needle: Uint8Array)` |
+| Push | `push(chunk: Uint8Array): number[]` |
+| Reset | `reset(): void` |
+
+Node.js `Buffer` also works because it extends `Uint8Array`. The declarations do not depend on Node.js types, so they work in browser projects too. Use a module resolution mode that supports ESM package exports, such as `NodeNext` or `Bundler`.
+
 ## How search works
 
 Each searcher owns its Wasm memory. JavaScript copies input into a reusable 64 KiB block and converts block-relative match ends to absolute start offsets. A match can start in a previous block.
@@ -48,11 +70,12 @@ The kernel checks 16 candidate starts at once using the first two needle bytes. 
 
 ```sh
 npm test
+npm run test:types
 npm run blood -- lint
 npm run bench
 ```
 
-The tests exercise the native kernel and the compiled Wasm API. They compare split and seeded binary inputs with non-overlapping `Buffer.indexOf` results.
+The tests exercise the native kernel and the compiled Wasm API. They compare split and seeded binary inputs with non-overlapping `Buffer.indexOf` results. The TypeScript tests check the exported declarations in strict mode, including valid byte input and return types as well as rejected invalid arguments. `npm run test:types` can be run independently without compiling Wasm.
 
 The benchmark in `bench/compare.js` compares steady-state search with `streamsearch` 1.1.0 on identical, pre-split buffers. Each sample includes reset and all pushes. BloodStream creates offset arrays. The baseline uses an empty callback and its built-in match count. Both counts must agree with `Buffer.indexOf`. Timing excludes setup, compilation, input generation, and I/O.
 

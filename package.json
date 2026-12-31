@@ -4,9 +4,13 @@
   "description": "Streaming byte search in Blood and WebAssembly",
   "license": "MIT",
   "type": "module",
-  "exports": "./index.js",
+  "exports": {
+    "types": "./index.d.ts",
+    "default": "./index.js"
+  },
   "files": [
     "index.js",
+    "index.d.ts",
     "wasm.js",
     "dist/bloodstream.wasm",
     "src",
@@ -14,12 +18,15 @@
   ],
   "scripts": {
     "build": "npm run blood -- build bloodstream --emit cdylib --target wasm32-unknown-unknown --release --opt 3 --wasm-stack-size 65536 -o dist/bloodstream.wasm",
-    "test": "npm run blood -- test && npm run build && node --test",
+    "test": "npm run blood -- test && npm run build && node --test && npm run test:types",
     "prepack": "npm run build",
     "blood": "PATH=\"$PATH:$HOME/.blood/bin\" blood",
-    "bench": "npm run build && node bench/compare.js"
+    "bench": "npm run build && node bench/compare.js",
+    "test:types": "tsc --project type-tests/tsconfig.json"
   },
   "devDependencies": {
-    "streamsearch": "1.1.0"
-  }
+    "streamsearch": "1.1.0",
+    "typescript": "5.9.3"
+  },
+  "types": "./index.d.ts"
 }
