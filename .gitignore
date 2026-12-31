@@ -1,0 +1,36 @@
+# Blood compiler state and local artifacts
+.blood/
+*.exe
+*.dll
+*.pdb
+*.lib
+*.exp
+*.o
+*.obj
+*.so
+*.dylib
+*.a
+
+# JavaScript/TypeScript dependencies and build outputs
+node_modules/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+*.tgz
+
+# Local benchmark output
+bench/results/
+
+# Local agent and editor state
+.codex/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Logs and local environment secrets
+*.log
+.env
+.env.*
+!.env.example
