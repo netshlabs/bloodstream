@@ -1,0 +1,4 @@
+Package {
+    name: "bloodstream"
+    ffi: Ffi { symbols: ["prepare", "scan"] }
+}

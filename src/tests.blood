@@ -1,0 +1,30 @@
+namespace bloodstream
+
+test "failure links preserve the longest usable prefix" {
+    let links = [0u32; 7]
+    prepare("ababaca", mut links)
+    assert links == [0u32, 0, 1, 2, 3, 0, 1]
+}
+
+test "a mismatch can fall back and complete across blocks" {
+    let links = [0u32; 4]
+    let state = 0u32
+    let ends = [0u32; 2]
+    prepare("aaab", mut links)
+    assert scan("aaab", links, "zaaa", mut state, mut ends) == 0
+    assert state == 3
+    assert scan("aaab", links, "", mut state, mut ends) == 0
+    assert state == 3
+    assert scan("aaab", links, "aabaaab", mut state, mut ends) == 2
+    assert ends[0] == 3 && ends[1] == 7
+    assert state == 0
+}
+
+test "matches consume the needle without overlap" {
+    let links = [0u32; 3]
+    let state = 0u32
+    let ends = [0u32; 2]
+    prepare("aba", mut links)
+    assert scan("aba", links, "ababaaba", mut state, mut ends) == 2
+    assert ends[0] == 3 && ends[1] == 8
+}

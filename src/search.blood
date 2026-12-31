@@ -1,0 +1,44 @@
+namespace bloodstream
+
+/// KMP failure links. Each entry is the longest proper prefix of the
+/// needle that is also a suffix of needle[0..i+1].
+@export("prepare")
+pub fn prepare(needle: [u8], mut links: [u32]) {
+    links[0] = 0
+    let matched: u64 = 0
+    for i in 1..needle.len() {
+        while matched > 0 && needle[i] != needle[matched] {
+            matched = links[matched - 1].to_u64()
+        }
+        if needle[i] == needle[matched] { matched += 1 }
+        links[i] = matched.to_u32()
+    }
+}
+
+/// Carry only the matched prefix length across calls. Emit exclusive ends
+/// relative to this block so even a match starting in a prior block fits.
+@export("scan")
+pub fn scan(needle: [u8], links: [u32], data: [u8], mut state: u32, mut ends: [u32]) -> u32 {
+    let matched = state.to_u64()
+    let i: u64 = 0
+    let count: u64 = 0
+    while i < data.len() {
+        if matched == 0 {
+            // Skip runs with no candidate using Blood's SIMD byte search.
+            i = std.bytes.find_byte(data, i, data.len(), needle[0])
+            if i == data.len() { break }
+        } else if data[i] != needle[matched] {
+            matched = links[matched - 1].to_u64()
+            continue
+        }
+        i += 1
+        matched += 1
+        if matched == needle.len() {
+            ends[count] = i.to_u32()
+            count += 1
+            matched = 0
+        }
+    }
+    state = matched.to_u32()
+    count.to_u32()
+}
