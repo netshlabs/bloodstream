@@ -16,6 +16,10 @@
     "build": "npm run blood -- build bloodstream --emit cdylib --target wasm32-unknown-unknown --release --opt 3 --wasm-stack-size 65536 -o dist/bloodstream.wasm",
     "test": "npm run blood -- test && npm run build && node --test",
     "prepack": "npm run build",
-    "blood": "PATH=\"$PATH:$HOME/.blood/bin\" blood"
+    "blood": "PATH=\"$PATH:$HOME/.blood/bin\" blood",
+    "bench": "npm run build && node bench/compare.js"
+  },
+  "devDependencies": {
+    "streamsearch": "1.1.0"
   }
 }
