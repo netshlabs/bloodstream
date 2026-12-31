@@ -1,9 +1,30 @@
 {
-  "name": "bloodstream",
+  "name": "@netshlabs/bloodstream",
   "version": "0.1.0",
-  "description": "Streaming byte search in Blood and WebAssembly",
+  "description": "Find non-overlapping byte sequences across stream chunks with WebAssembly SIMD and bounded memory",
+  "keywords": [
+    "stream",
+    "search",
+    "streamsearch",
+    "byte-search",
+    "uint8array",
+    "wasm",
+    "simd",
+    "blood"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/netshlabs/bloodstream.git"
+  },
+  "homepage": "https://github.com/netshlabs/bloodstream#readme",
+  "bugs": "https://github.com/netshlabs/bloodstream/issues",
   "license": "MIT",
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
   "type": "module",
+  "types": "./index.d.ts",
   "exports": {
     "types": "./index.d.ts",
     "default": "./index.js"
@@ -13,12 +34,13 @@
     "index.d.ts",
     "wasm.js",
     "dist/bloodstream.wasm",
-    "src",
+    "src/search.blood",
     "package.blood"
   ],
   "scripts": {
     "build": "npm run blood -- build bloodstream --emit cdylib --target wasm32-unknown-unknown --release --opt 3 --wasm-stack-size 65536 -o dist/bloodstream.wasm",
     "test": "npm run blood -- test && npm run build && node --test && npm run test:types",
+    "test:package": "sh scripts/test-package.sh",
     "prepack": "npm run build",
     "blood": "PATH=\"$PATH:$HOME/.blood/bin\" blood",
     "bench": "npm run build && node bench/compare.js",
@@ -27,6 +49,5 @@
   "devDependencies": {
     "streamsearch": "1.1.0",
     "typescript": "5.9.3"
-  },
-  "types": "./index.d.ts"
+  }
 }

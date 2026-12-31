@@ -1,4 +1,4 @@
-import { BloodStream } from 'bloodstream';
+import { BloodStream } from '@netshlabs/bloodstream';
 
 const encode = new TextEncoder();
 const search = new BloodStream(encode.encode('\r\n'));

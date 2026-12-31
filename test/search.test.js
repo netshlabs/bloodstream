@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { BloodStream } from 'bloodstream';
+import { BloodStream } from '@netshlabs/bloodstream';
 
 function expected(data, needle) {
   const starts = [];

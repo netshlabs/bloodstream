@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { cpus } from 'node:os';
 import StreamSearch from 'streamsearch';
-import { BloodStream } from 'bloodstream';
+import { BloodStream } from '@netshlabs/bloodstream';
 import { fixtures } from './fixtures.js';
 
 function countMatches(data, needle) {
