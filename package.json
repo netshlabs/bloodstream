@@ -1,6 +1,6 @@
 {
   "name": "@netshlabs/bloodstream",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Find non-overlapping byte sequences across stream chunks with WebAssembly SIMD and bounded memory",
   "keywords": [
     "stream",
